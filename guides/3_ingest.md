@@ -119,6 +119,7 @@ VECTOR_BUCKET=alex-vectors-YOUR_ACCOUNT_ID
 ALEX_API_ENDPOINT=https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/prod/ingest
 ALEX_API_KEY=your-api-key-here
 ```
+💡 **Call out**: A new API key will be generated everytime you run thr deploy in step 3, so you will have to update your `.env` accordingly.
 
 💡 **Tip**: You can view Terraform outputs anytime:
 ```bash
@@ -126,8 +127,11 @@ cd terraform/3_ingestion
 terraform output
 ```
 
+
+
 ## Step 5: Test the Setup
 
+💡 **Tip**: You can run Step 6 first to see if there is already any data ingested, and clean it up if you would like to start fresh using `cleanup_s3vectors.py`.
 Test document ingestion directly via S3 Vectors:
 
 ```bash
