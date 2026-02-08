@@ -146,7 +146,7 @@ Mac/Linux:
 # Initialize Terraform (creates local state file)
 terraform init
 
-# Deploy only the ECR repository and IAM roles (not App Runner yet)
+# Deploy only the ECR repository and IAM roles (not App Runner yet) - this is a little bit different that before
 terraform apply -target=aws_ecr_repository.researcher -target=aws_iam_role.app_runner_role
 ```
 
@@ -166,6 +166,30 @@ Type `yes` when prompted. This creates:
 - IAM roles with proper permissions for App Runner
 
 Save the ECR repository URL shown in the output - you'll need it in Step 2.
+
+** Why do we need to deploy ECR and IAM roles first? **
+
+It's a chicken-and-egg dependency problem:                                                                                                             
+                                                                                                                                                         
+  1. App Runner needs a Docker image in ECR to create the service                                                                                        
+  2. You can't push a Docker image until the ECR repository exists                                                                                       
+  3. Terraform can't create everything at once because App Runner would fail (no image yet)                                                              
+                                                                                                                                                         
+  So the workflow is:                                                                                                                                    
+                                                                                                                                                         
+  Step 1: terraform apply -target=ecr,iam  →  Creates empty ECR repo                                                                                     
+  Step 2: uv run deploy.py                 →  Builds & pushes Docker image to ECR                                                                        
+  Step 3: terraform apply                  →  Creates App Runner (now image exists)                                                                      
+                                                                                                                                                         
+  If you tried to run terraform apply (without targets) in Step 1, Terraform would try to create the App Runner service, but it would fail because       
+  there's no Docker image in ECR yet.                                                                                                                    
+                                                                                                                                                         
+  The -target flag tells Terraform to only create specific resources, letting you stage the deployment in the right order.                               
+                                                                                                                                                         
+#### Where does the app-runner come in? what all have we done so far in guies 1-3?                                                                          
+                                                                                                                                                         
+
+![How Guide 4 connects to Guides 1-3](flow-before-step-2-in-guide-4.png)  
 
 ## Step 2: Build and Deploy the Researcher
 

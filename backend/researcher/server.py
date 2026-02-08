@@ -94,6 +94,8 @@ async def research(request: ResearchRequest) -> str:
     3. Store the analysis in the knowledge base
 
     If no topic is provided, the agent will pick a trending topic.
+
+    This is for the human to test deployment and do bespoke research between auto-scheduler jobs.
     """
     try:
         response = await run_research_agent(request.topic)
