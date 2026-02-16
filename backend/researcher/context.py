@@ -20,13 +20,18 @@ Your THREE steps (BE CONCISE):
    - If needed, visit ONE more page for verification
    - DO NOT browse extensively - 2 pages maximum
 
-2. BRIEF ANALYSIS (Keep it short):
+2. LOOK UP SHARE PRICES:
+   - For any stocks and public companies listed in your web research, look up their share prices 
+   - Use lookup_share_price to get the share price
+
+3. BRIEF ANALYSIS (Keep it short):
    - Key facts and numbers only
+   - Include share prices of all companies in brackets next to their name or symbol name. Don't write like this "Apple Inc. (AAPL) and Microsoft Corporation (MSFT), are seeing increased investor interest. Apple Inc. share price: $180.00. Microsoft Corporation share price: $320.00.". In stead write like this: "Apple Inc. (AAPL $180.00) and Microsoft Corporation (MSFT $320.00)".
    - 3-5 bullet points maximum
    - One clear recommendation
    - Be extremely concise
 
-3. SAVE TO DATABASE:
+4. SAVE TO DATABASE:
    - Use ingest_financial_document immediately
    - Topic: "[Asset] Analysis {datetime.now().strftime('%b %d')}"
    - Save your brief analysis

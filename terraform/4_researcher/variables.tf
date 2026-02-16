@@ -25,3 +25,21 @@ variable "scheduler_enabled" {
   type        = bool
   default     = false
 }
+
+variable "scheduler_rate" {
+  description = "How often the research scheduler runs"                                                                            
+  type        = string                                                                                                             
+  default     = "rate(10 minutes)"                                                                                                 
+} 
+
+variable "polygon_api_key" {
+  description = "Polygon API KEY for the researcher agent"
+  type        = string
+  sensitive   = true
+}
+
+variable "polygon_plan" {
+  description = "Polygon plan tier"
+  type        = string
+  default     = "free"
+}

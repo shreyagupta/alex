@@ -15,7 +15,7 @@ output "app_runner_service_id" {
 
 output "scheduler_status" {
   description = "Status of the automated scheduler"
-  value       = var.scheduler_enabled ? "Enabled - Running every 2 hours" : "Disabled"
+  value       = var.scheduler_enabled ? "Enabled - Running every ${trimsuffix(trimprefix(var.scheduler_rate, "rate("), ")")}" : "Disabled"
 }
 
 output "setup_instructions" {
@@ -29,7 +29,7 @@ output "setup_instructions" {
     Test the researcher:
     curl https://${aws_apprunner_service.researcher.service_url}/research
     
-    ${var.scheduler_enabled ? "⏰ Automated research is running every 1 hour" : "💡 To enable automated research, set scheduler_enabled = true"}
+    ${var.scheduler_enabled ? "⏰ Automated research is running every ${trimsuffix(trimprefix(var.scheduler_rate, "rate("), ")")}" : "💡 To enable automated research, set scheduler_enabled = true"}
     
     Note: You'll need to deploy your actual researcher code to App Runner.
     Follow the guide for instructions on building and deploying the Docker image.

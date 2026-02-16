@@ -143,6 +143,8 @@ resource "aws_apprunner_service" "researcher" {
           OPENAI_API_KEY    = var.openai_api_key
           ALEX_API_ENDPOINT = var.alex_api_endpoint
           ALEX_API_KEY      = var.alex_api_key
+          POLYGON_API_KEY   = var.polygon_api_key
+          POLYGON_PLAN   = var.polygon_plan
         }
       }
       image_repository_type = "ECR"
@@ -256,7 +258,7 @@ resource "aws_scheduler_schedule" "research_schedule" {
     mode = "OFF"
   }
   
-  schedule_expression = "rate(1 hour)"
+  schedule_expression = var.scheduler_rate
   
   target {
     arn      = aws_lambda_function.scheduler_lambda[0].arn

@@ -18,7 +18,7 @@ logging.getLogger("LiteLLM").setLevel(logging.CRITICAL)
 
 # Import from our modules
 from context import get_agent_instructions, DEFAULT_RESEARCH_PROMPT
-from mcp_servers import create_playwright_mcp_server
+from mcp_servers import create_playwright_mcp_server, create_market_mcp_server
 from tools import ingest_financial_document
 
 # Load environment
@@ -59,13 +59,14 @@ async def run_research_agent(topic: str = None) -> str:
 
     # Create and run the agent with MCP server
     with trace("Researcher"):
-        async with create_playwright_mcp_server(timeout_seconds=60) as playwright_mcp:
+        async with create_playwright_mcp_server(timeout_seconds=60) as playwright_mcp, \
+            create_market_mcp_server() as market_mcp:
             agent = Agent(
                 name="Alex Investment Researcher",
                 instructions=get_agent_instructions(),
                 model=model,
                 tools=[ingest_financial_document],
-                mcp_servers=[playwright_mcp],
+                mcp_servers=[playwright_mcp,market_mcp],
             )
 
             result = await Runner.run(agent, input=query, max_turns=15)
@@ -122,7 +123,7 @@ async def research_auto():
             "status": "success",
             "timestamp": datetime.now(UTC).isoformat(),
             "message": "Automated research completed",
-            "preview": response[:200] + "..." if len(response) > 200 else response,
+            "preview": response[:350] + "..." if len(response) > 350 else response,
         }
     except Exception as e:
         print(f"Error in automated research: {e}")
