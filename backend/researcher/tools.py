@@ -11,6 +11,48 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 # Configuration from environment
 ALEX_API_ENDPOINT = os.getenv("ALEX_API_ENDPOINT")
 ALEX_API_KEY = os.getenv("ALEX_API_KEY")
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_API_KEY = os.getenv("SUPABASE_API_KEY")
+
+def _get_supabase_client():
+    """Lazily create and return a Supabase client, or None if not configured."""
+    if not SUPABASE_URL or not SUPABASE_API_KEY:
+        return None
+    try:
+        from supabase import create_client
+        return create_client(SUPABASE_URL, SUPABASE_API_KEY)
+    except Exception as e:
+        print(f"Warning: Could not create Supabase client: {e}")
+        return None
+
+
+def _write_to_supabase(topic: str, analysis: str, s3_document_id: str = None):
+    """
+    Write research document to Supabase mirror.
+    Best-effort — failures are logged but do not block the primary flow.
+    """
+    client = _get_supabase_client()
+    if client is None:
+        print("Supabase not configured, skipping mirror write")
+        return
+
+    try:
+        # Sanitize text: remove null bytes and limit length to prevent json conversion errors when entering data into supabase
+        clean_analysis = analysis.replace("\x00", "")[:50000] if analysis else ""
+        clean_topic = topic.replace("\x00", "")[:500] if topic else ""
+
+        row = {
+            "topic": clean_topic,
+            "analysis": clean_analysis,
+        }
+        if s3_document_id:
+            row["s3_document_id"] = s3_document_id
+
+        result = client.table("research_documents").insert(row).execute()
+        print(f"Supabase mirror: inserted document for topic '{clean_topic}'")
+    except Exception as e:
+        print(f"Warning: Supabase mirror write failed: {e}")
+        print(f"  Topic length: {len(topic) if topic else 0}, Analysis length: {len(analysis) if analysis else 0}")
 
 
 def _ingest(document: Dict[str, Any]) -> Dict[str, Any]:
@@ -63,9 +105,14 @@ def ingest_financial_document(topic: str, analysis: str) -> Dict[str, Any]:
     
     try:
         result = ingest_with_retries(document)
+        s3_document_id = result.get("document_id")
+
+        # Mirror to Supabase (best-effort)
+        _write_to_supabase(topic, analysis, s3_document_id)
+
         return {
             "success": True,
-            "document_id": result.get("document_id"),  # Changed from documentId
+            "document_id": s3_document_id,  
             "message": f"Successfully ingested analysis for {topic}"
         }
     except Exception as e:

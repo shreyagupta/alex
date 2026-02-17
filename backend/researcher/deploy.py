@@ -190,9 +190,11 @@ def main():
                                         "RuntimeEnvironmentVariables": {
                                             "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", ""),
                                             "ALEX_API_KEY": os.environ.get("ALEX_API_KEY", ""),
-                                            "ALEX_API_ENDPOINT": os.environ.get(
-                                                "ALEX_API_ENDPOINT", ""
-                                            ),
+                                            "ALEX_API_ENDPOINT": os.environ.get("ALEX_API_ENDPOINT", ""),
+                                            "POLYGON_API_KEY": os.environ.get("POLYGON_API_KEY", ""),
+                                            "POLYGON_PLAN": os.environ.get("POLYGON_PLAN", ""),
+                                            "SUPABASE_URL": os.environ.get("SUPABASE_URL", ""),
+                                            "SUPABASE_API_KEY": os.environ.get("SUPABASE_API_KEY", ""),
                                         },
                                     },
                                     "ImageRepositoryType": "ECR",

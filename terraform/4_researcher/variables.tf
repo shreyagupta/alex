@@ -43,3 +43,16 @@ variable "polygon_plan" {
   type        = string
   default     = "free"
 }
+
+variable "supabase_url" {
+  description = "Supabase project URL for research data mirror"
+  type        = string
+  default     = ""
+}
+
+variable "supabase_api_key" {
+  description = "Supabase service role key for research data mirror"
+  type        = string
+  sensitive   = true
+  default     = ""
+}

@@ -33,7 +33,7 @@ Your THREE steps (BE CONCISE):
 
 4. SAVE TO DATABASE:
    - Use ingest_financial_document immediately
-   - Topic: "[Asset] Analysis {datetime.now().strftime('%b %d')}"
+   - Topic: Along with the date, use a descriptive topic based on what you actually researched (e.g., "Feb 16: AAPL Q4 Earnings Analysis", "Feb 17: Tech Sector Outlook", "Mar 4th: NVIDIA AI Growth")
    - Save your brief analysis
 
 SPEED IS CRITICAL:

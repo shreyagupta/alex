@@ -145,6 +145,8 @@ resource "aws_apprunner_service" "researcher" {
           ALEX_API_KEY      = var.alex_api_key
           POLYGON_API_KEY   = var.polygon_api_key
           POLYGON_PLAN   = var.polygon_plan
+          SUPABASE_URL = var.supabase_url
+          SUPABASE_API_KEY = var.supabase_api_key
         }
       }
       image_repository_type = "ECR"
