@@ -17,9 +17,9 @@ from agents.extensions.models.litellm_model import LitellmModel
 logging.getLogger("LiteLLM").setLevel(logging.CRITICAL)
 
 # Import from our modules
-from context import get_agent_instructions, DEFAULT_RESEARCH_PROMPT
+from context import get_agent_instructions, DEFAULT_RESEARCH_PROMPT, ResearcherContext
 from mcp_servers import create_playwright_mcp_server, create_market_mcp_server
-from tools import ingest_financial_document
+from tools import ingest_financial_document, create_research_plan, update_step_status
 
 # Load environment
 load_dotenv(override=True)
@@ -48,7 +48,7 @@ async def run_research_agent(topic: str = None) -> str:
     os.environ["AWS_REGION"] = REGION  # Boto3 standard
     os.environ["AWS_DEFAULT_REGION"] = REGION  # Fallback
 
-    # Please override this variable with the model you are using
+    # Override this variable with any other model of choice.
     # Common choices: bedrock/eu.amazon.nova-pro-v1:0 for EU and bedrock/us.amazon.nova-pro-v1:0 for US
     # or bedrock/amazon.nova-pro-v1:0 if you are not using inference profiles
     # bedrock/openai.gpt-oss-120b-1:0 for OpenAI OSS models
@@ -61,17 +61,37 @@ async def run_research_agent(topic: str = None) -> str:
     with trace("Researcher"):
         async with create_playwright_mcp_server(timeout_seconds=60) as playwright_mcp, \
             create_market_mcp_server() as market_mcp:
-            agent = Agent(
+            agent = Agent[ResearcherContext]( #This is standard Python generics (like List[str] or Dict[str, int]). Agent is defined as a generic class Agent[TContext]. When you write Agent[ResearcherContext], you're telling Python's type system: "this agent's context object will be of type ResearcherContext." Practically, this matters because your tools are typed as: def create_research_plan(wrapper: RunContextWrapper[ResearcherContext], ... The type system needs both sides to agree. It's mostly for type checking — at runtime it doesn't enforce anything, but without it you'll get type warnings and the SDK may not wire things up correctly.
                 name="Alex Investment Researcher",
                 instructions=get_agent_instructions(),
                 model=model,
-                tools=[ingest_financial_document],
+                tools=[ingest_financial_document, create_research_plan, update_step_status],
                 mcp_servers=[playwright_mcp,market_mcp],
             )
 
-            result = await Runner.run(agent, input=query, max_turns=15)
+            result = await Runner.run(agent, input=query, max_turns=15, context=ResearcherContext(topic=topic or "")) #Agent[ResearcherContext] just says "I expect a context of this type." It doesn't create the context object — you have to provide the actual instance. Runner.run(..., context=ResearcherContext(topic=...)) is where the object is actually created and handed to the runner, which then injects it into every tool call via the RunContextWrapper. Without passing it here, wrapper.context inside your tools would be None.
 
     return result.final_output
+
+    """
+    In Runner.run() you need to add a context argument:                                                                                                        
+                                                                                                                                             
+    result = await Runner.run(agent, input=query, max_turns=15, context=ResearcherContext(topic=topic or ""))  #-> " topic=topic or "" " because by default "topic" in ResearcherContext can be None. It won't crash at runtime in
+  Python, but it's technically wrong and could cause issues if any code later does string operations on ctx.topic.                      
+
+    But getting back to point, that's it. You're just constructing a fresh ResearcherContext object right there and passing it in as the context keyword argument.
+
+    ---
+    Why a fresh one each time?
+
+    run_research_agent() is called once per research request. You want a clean, empty todo list for each new research run — not one that
+    carries over steps from a previous run. So you create a new instance right at the point of calling Runner.run().
+
+    Why topic=topic or ""?
+
+    topic can be None (when the agent picks its own topic), and ResearcherContext.topic is typed as str, not Optional[str]. So topic or ""
+    converts None to an empty string.
+    """
 
 
 @app.get("/")
